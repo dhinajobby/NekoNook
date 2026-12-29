@@ -8,7 +8,7 @@ Team Name: CodeStorm
 
 Team Members:
 
-Malavika A - Adi Shankara /n
+Malavika A - Adi Shankara 
 Dhina Jobby - Adi Shankara
 Hosted Project Link (if available): [Link]
 
