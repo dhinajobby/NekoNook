@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NekoNook Intelligence</title>
+<meta name="claude:search" content="Business analytics dashboard for the NekoNook gaming café, built on synthetic data. Shows sales trends, demand forecasts, inventory, customer segments, recommendations and a what-if profit simulator.">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0fb;--card:#fff;--ink:#1d1b45;--mute:#62608a;--a:#4b3fd1;--b:#e0457b;--line:#d9dbf0;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14122e;--card:#1e1b42;--ink:#eeedff;--mute:#a8a5d0;--a:#9d93ff;--b:#ff7aa8;--line:#34305f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14122e;--card:#1e1b42;--ink:#eeedff;--mute:#a8a5d0;--a:#9d93ff;--b:#ff7aa8;--line:#34305f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'M PLUS Rounded 1c',system-ui,sans-serif}
+main,header,nav{max-width:960px;margin:auto;padding:12px 16px}h1{margin:8px 0 0;font-size:30px}h2{font-size:18px;margin:0 0 10px}p{margin:4px 0;color:var(--mute)}
+nav{display:flex;gap:6px;flex-wrap:wrap}button,select{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 14px;cursor:pointer}button[aria-pressed=true]{background:var(--a);color:var(--bg)}
+section{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;overflow-x:auto}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.g section b{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:130px 1fr 90px;gap:8px;align-items:center;margin:5px 0}.bar i{display:block;height:12px;border-radius:6px;background:var(--a)}
+input[type=range]{width:100%;accent-color:var(--b)}svg{width:100%;height:auto}text{fill:var(--mute);font-size:11px}
+</style></head><body>
+<header><h1>NekoNook Intelligence 🐾</h1><p id="sub"></p></header><nav id="nav"></nav><main id="m"></main>
+<script>
+const D=__D__,$=s=>document.querySelector(s),R=v=>'₹'+Math.round(v).toLocaleString('en-IN'),sum=a=>a.reduce((x,y)=>x+y,0),W=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const box=(t,h)=>`<section><h2>${t}</h2>${h}</section>`,kpi=a=>'<div class="g">'+a.map(([l,v,n])=>`<section>${l}<b>${v}</b><p>${n||''}</p></section>`).join('')+'</div>';
+const bars=(a,f=v=>v)=>{const m=Math.max(...a.map(x=>x[1]));return a.map(([l,v])=>`<div class="bar"><span>${l}</span><span><i style="width:${v/m*100}%"></i></span><span>${f(v)}</span></div>`).join('')};
+const table=(h,r)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const wk=(D.util[5]+D.util[6])/2,wd=sum(D.util.slice(0,5))/5,names=['Regular champions','Loyal players','Occasional visitors','Slipping away'];
+let cur='Overview',key=Object.keys(D.F)[0],h=14,lead=3;
+const V={
+Overview(){return kpi([['Total revenue',R(D.rev),'180 days'],['Contribution profit',R(D.profit),(D.profit/D.rev*100).toFixed(1)+'% margin'],['Completed bookings',D.bk.toLocaleString(),D.cust+' customers'],['Last 30 days',R(D.l30),((D.l30/D.p30-1)*100).toFixed(1)+'% vs previous 30']])
++box('Monthly revenue',bars(D.M.l.map((l,i)=>[l,D.M.r[i]]),R))+box('Monthly profit',bars(D.M.l.map((l,i)=>[l,D.M.p[i]]),R))
++box('Room types',table(['Type','Revenue','Per booked hour'],D.rooms.map(x=>[x[0],R(x[1]),R(x[2])])))+box('Most booked games',bars(D.games))},
+Forecast(){const F=D.F[key],f=F.f.slice(0,h),all=F.h.concat(f),m=Math.max(...all)*1.1,n=all.length,X=i=>45+i*(900-55)/(n-1),Y=v=>230-v/m*215,P=(a,o)=>a.map((v,i)=>X(i+o)+','+Y(v)).join(' ');
+return box('Demand forecast',`<select id="k">${Object.keys(D.F).map(x=>`<option ${x==key?'selected':''}>${x}</option>`).join('')}</select> <select id="h">${[7,14,30].map(x=>`<option value="${x}" ${x==h?'selected':''}>next ${x} days</option>`).join('')}</select>
+<svg viewBox="0 0 900 255" role="img" aria-label="History and forecast">${[0,.5,1].map(q=>`<text x="0" y="${Y(m*q/1.1)}">${Math.round(m*q/1.1).toLocaleString('en-IN')}</text>`).join('')}<polyline fill="none" stroke="var(--a)" stroke-width="2" points="${P(F.h,0)}"/><polyline fill="none" stroke="var(--b)" stroke-width="3" stroke-dasharray="6 4" points="${P(f,60)}"/><text x="45" y="250">${F.hd[0]}</text><text x="855" y="250">${F.fd[h-1]}</text></svg>
+<p>Expected total: <b>${Math.round(sum(f)).toLocaleString('en-IN')}</b>. Typical daily error on the last 28 days (unseen by the model): about ±${F.sd.toLocaleString('en-IN')}. WAPE ${F.w}% vs ${F.nw}% for “repeat last week”. Holidays are not modelled.</p>`)
++box('Average bookings by day and start time',table(['Day',...D.heat.slots,'Room use'],D.heat.v.map((r,i)=>[W[i],...r.map(v=>`<span style="display:block;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--b) ${v/Math.max(...D.heat.v.flat())*60}%,transparent)">${v}</span>`),D.util[i]+'%'])))},
+Inventory(){return box('Stock health',`<label>Supplier lead time (days, assumed): <b>${lead}</b><input id="l" type="range" min="1" max="14" value="${lead}"></label>`+table(['Item','Stock','Sold / day','Days of cover','Margin','Action'],D.I.map(x=>{const c=x.stock/x.rate,need=x.rate*(lead+14)+x.rp-x.stock;return[x.n,x.stock,x.rate,Math.round(c),Math.round((1-x.cost/x.price)*100)+'%',need>0?'Order '+Math.ceil(need):c>60?'Pause orders: overstocked':'Healthy']}))+`<p>Cash tied up in stock: ${R(sum(D.I.map(x=>x.stock*x.cost)))}. Daily rate uses the last 28 days.</p>`)},
+Customers(){return box('Customer segments (k-means on visits, spend and recency)',table(['Segment','Customers','Avg visits','Avg spend','Days since visit'],D.C.map((c,i)=>[names[i],c.size,c.v,R(c.spend),c.rec])))+box('What customers want improved',bars(D.fb))+kpi([['Gaming experience',D.ratings[0]+' / 5'],['Cleanliness',D.ratings[1]+' / 5'],['Staff service',D.ratings[2]+' / 5'],['Lost bookings',D.status.Cancelled+D.status['No-show'],'cancelled or no-show']])},
+Advisor(){const stock=sum(D.I.map(x=>x.stock*x.cost)),l=D.C[3];
+return [['Stop over-ordering snacks',`${R(stock)} is sitting in stock, months of cover at current sales. Pause orders until each item is near 30 days of cover.`],
+['Fill quiet weekdays',`Weekday room use is ${wd.toFixed(0)}% against ${wk.toFixed(0)}% on weekends. Trial a Monday–Thursday off-peak pass with a free drink.`],
+['Win back lapsed players',`${l.size} customers average ${l.rec} days since their last visit. Send a comeback offer to those who opted in to marketing.`],
+['Reward your best players',`${D.C[0].size} champions average ${R(D.C[0].spend)} each. Offer them early weekend booking.`],
+['Cut no-shows',`${D.status['No-show']+D.status.Cancelled} bookings were lost. Test reminders and a small refundable deposit.`],
+['Fix what people mention',`Top requests: ${D.fb[0][0].toLowerCase()} and ${D.fb[1][0].toLowerCase()}.`]].map(([t,x])=>box(t,`<p>${x}</p>`)).join('')
++box('What-if: weekday offer',`<label>Discount <b id="dv">10</b>%<input id="d" type="range" min="0" max="30" value="10"></label><label>Extra weekday bookings <b id="uv">15</b>%<input id="u" type="range" min="0" max="50" value="15"></label><p id="o"></p><p>Both sliders are your assumptions. Uses a rough weekday share of room revenue and ignores extra costs.</p>`)}};
+function draw(){$('#m').innerHTML=V[cur]();$('#nav').innerHTML=Object.keys(V).map(k=>`<button aria-pressed="${k==cur}">${k}</button>`).join('');
+for(const b of $('#nav').children)b.onclick=()=>{cur=b.textContent;draw()};
+if($('#k')){$('#k').onchange=e=>{key=e.target.value;draw()};$('#h').onchange=e=>{h=+e.target.value;draw()}}
+if($('#l'))$('#l').onchange=e=>{lead=+e.target.value;draw()};
+if($('#d')){const calc=()=>{const d=+$('#d').value,u=+$('#u').value,base=sum(D.rooms.map(x=>x[1]))/180*30*(5*wd/(5*wd+2*wk)),g=base*((1-d/100)*(1+u/100)-1);$('#dv').textContent=d;$('#uv').textContent=u;$('#o').innerHTML=`Monthly room revenue change: <b>${g<0?'−':'+'}${R(Math.abs(g))}</b>`};$('#d').oninput=$('#u').oninput=calc;calc()}}
+$('#sub').textContent='Sales, demand, stock and customer insights up to '+D.asof+'. Synthetic demo data.';draw();
+</script></body></html>
